@@ -1,0 +1,361 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Double Pendulum Simulation</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 20px;
+            background-color: #fdfdfd;
+        }
+        h1, h2 {
+            color: #2c3e50;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .simulation-container {
+            flex: 2;
+            min-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .controls-container {
+            flex: 1;
+            min-width: 250px;
+            background-color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        canvas {
+            background-color: #f4f4f9;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+        .equations {
+            font-family: "Courier New", Courier, monospace;
+            background: #e9e9e9;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            width: 100%;
+            box-sizing: border-box;
+            overflow-x: auto;
+        }
+        .equations .variable {
+            color: #c0392b;
+            font-weight: bold;
+            padding: 0 3px;
+            border-radius: 3px;
+            background: #fff;
+            display: inline-block;
+            min-width: 50px;
+            text-align: center;
+        }
+        .control-group {
+            margin-bottom: 15px;
+        }
+        .control-group label {
+            display: block;
+            margin-bottom: 5px;
+        }
+        .control-group input {
+            width: 100%;
+        }
+        .explanation-container {
+            margin-top: 30px;
+        }
+        .explanation-container p, .explanation-container ul {
+            margin-bottom: 1em;
+        }
+        .explanation-container li {
+            margin-left: 20px;
+        }
+        #resetButton {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        #resetButton:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Double Pendulum Interactive Simulation</h1>
+
+    <div class="container">
+        <div class="simulation-container">
+            <canvas id="pendulumCanvas" width="500" height="400"></canvas>
+            <div class="equations">
+                <div><strong>Angle 1 (&theta;<sub>1</sub>):</strong> <span id="theta1_val" class="variable">0.00</span> rad</div>
+                <div><strong>Angle 2 (&theta;<sub>2</sub>):</strong> <span id="theta2_val" class="variable">0.00</span> rad</div>
+                <div><strong>Angular Velocity 1 (&omega;<sub>1</sub>):</strong> <span id="omega1_val" class="variable">0.00</span> rad/s</div>
+                <div><strong>Angular Velocity 2 (&omega;<sub>2</sub>):</strong> <span id="omega2_val" class="variable">0.00</span> rad/s</div>
+            </div>
+        </div>
+        <div class="controls-container">
+            <h2>Controls</h2>
+            <div class="control-group">
+                <label for="g">Gravity (g): <span id="g_label">9.81</span> m/s²</label>
+                <input type="range" id="g" min="1" max="25" value="9.81" step="0.1">
+            </div>
+            <div class="control-group">
+                <label for="l1">Length 1 (l<sub>1</sub>): <span id="l1_label">100</span> px</label>
+                <input type="range" id="l1" min="20" max="150" value="100">
+            </div>
+            <div class="control-group">
+                <label for="m1">Mass 1 (m<sub>1</sub>): <span id="m1_label">15</span> kg</label>
+                <input type="range" id="m1" min="5" max="50" value="15">
+            </div>
+            <div class="control-group">
+                <label for="l2">Length 2 (l<sub>2</sub>): <span id="l2_label">100</span> px</label>
+                <input type="range" id="l2" min="20" max="150" value="100">
+            </div>
+            <div class="control-group">
+                <label for="m2">Mass 2 (m<sub>2</sub>): <span id="m2_label">10</span> kg</label>
+                <input type="range" id="m2" min="5" max="50" value="10">
+            </div>
+            <button id="resetButton">Reset Simulation</button>
+        </div>
+    </div>
+
+    <div class="explanation-container">
+        <h2>Understanding the Double Pendulum</h2>
+        <p>
+            A double pendulum is a simple system that consists of one pendulum attached to the end of another. While it may seem like a straightforward extension of a single pendulum, its behavior is dramatically different and far more complex. This simulation demonstrates its motion and allows you to explore the factors that influence it.
+        </p>
+
+        <h3>How It Works: The Concept of Chaotic Motion</h3>
+        <p>
+            The most fascinating aspect of the double pendulum is that it is a classic example of a **chaotic system**. This means its motion is highly sensitive to initial conditions.
+        </p>
+        <ul>
+            <li><strong>Sensitivity to Initial Conditions:</strong> If you start two identical double pendulums with almost exactly the same starting angles, their paths will quickly diverge and become completely different. This is often called the "Butterfly Effect." You can test this by clicking the "Reset Simulation" button multiple times; each run starts with the same parameters but the motion will appear unique due to minuscule differences in timing.</li>
+            <li><strong>Non-Linear Dynamics:</strong> The system is governed by a set of complex, non-linear differential equations. Unlike a single pendulum (which can be approximated with simple linear equations for small swings), there is no simple formula to predict the exact position of the double pendulum far into the future. We must use numerical methods, like the one running this simulation, to calculate its path step-by-step.</li>
+            <li><strong>Energy Conservation:</strong> In an ideal system like this simulation (without friction or air resistance), the total energy (the sum of kinetic and potential energy) remains constant. The energy just shifts between potential energy (when the bobs are high) and kinetic energy (when they are moving fast).</li>
+        </ul>
+
+        <h3>Critical Concepts and Variables</h3>
+        <p>Use the controls to see how changing these parameters affects the pendulum's motion:</p>
+        <ul>
+            <li><strong>Masses (m<sub>1</sub>, m<sub>2</sub>):</strong> The mass of the bobs influences how they interact. Changing the ratio of the masses can lead to drastically different types of motion. For example, a much heavier second bob will have a more dominant effect on the first arm's movement.</li>
+            <li><strong>Lengths (l<sub>1</sub>, l<sub>2</sub>):</strong> The lengths of the rods determine the pendulum's period and the scale of its motion. Shorter arms lead to faster, more frantic movements, while longer arms result in slower, more sweeping motions.</li>
+            <li><strong>Gravity (g):</strong> A stronger gravitational force will "pull" the bobs down more aggressively, causing the pendulum to swing faster and with more energy.</li>
+        </ul>
+        
+        <h3>Real-World Examples</h3>
+        <p>
+            While a perfect double pendulum is a theoretical construct, the principles of its chaotic and complex motion appear in many real-world systems:
+        </p>
+        <ul>
+            <li><strong>Robotic Arms:</strong> The design of multi-jointed robotic arms, like those used in manufacturing or surgery, must account for the complex dynamics illustrated by the double pendulum. Each joint adds a layer of complexity, and controlling the end-point of the arm accurately requires solving similar (but more advanced) equations of motion.</li>
+            <li><strong>Human Body Biomechanics:</strong> The motion of limbs can be modeled as a series of linked pendulums. For example, the human leg can be seen as a double pendulum, with the thigh as the first arm and the lower leg as the second. Understanding these dynamics is crucial in sports science, physical therapy, and animation for creating realistic human movements.</li>
+            <li><strong>Stock Market and Fluid Dynamics:</strong> Though not physical pendulums, systems like financial markets and weather patterns exhibit the same core feature of chaos: extreme sensitivity to initial conditions and unpredictable long-term behavior. The double pendulum serves as a simple, visual metaphor for understanding the nature of these much more complex chaotic systems.</li>
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const canvas = document.getElementById('pendulumCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            const originX = canvas.width / 2;
+            const originY = canvas.height / 2 - 50;
+
+            let g = 9.81;
+            let l1 = 100;
+            let m1 = 15;
+            let l2 = 100;
+            let m2 = 10;
+            
+            // Initial angles and velocities
+            let theta1 = Math.PI / 1.5;
+            let theta2 = Math.PI / 1.5;
+            let omega1 = 0;
+            let omega2 = 0;
+            
+            let trail = [];
+            const trailLength = 300;
+            let animationFrameId;
+
+            // UI Elements
+            const gSlider = document.getElementById('g');
+            const l1Slider = document.getElementById('l1');
+            const m1Slider = document.getElementById('m1');
+            const l2Slider = document.getElementById('l2');
+            const m2Slider = document.getElementById('m2');
+            const resetButton = document.getElementById('resetButton');
+
+            const gLabel = document.getElementById('g_label');
+            const l1Label = document.getElementById('l1_label');
+            const m1Label = document.getElementById('m1_label');
+            const l2Label = document.getElementById('l2_label');
+            const m2Label = document.getElementById('m2_label');
+            
+            const theta1Val = document.getElementById('theta1_val');
+            const theta2Val = document.getElementById('theta2_val');
+            const omega1Val = document.getElementById('omega1_val');
+            const omega2Val = document.getElementById('omega2_val');
+            
+            function updateLabels() {
+                gLabel.textContent = parseFloat(gSlider.value).toFixed(2);
+                l1Label.textContent = l1Slider.value;
+                m1Label.textContent = m1Slider.value;
+                l2Label.textContent = l2Slider.value;
+                m2Label.textContent = m2Slider.value;
+            }
+
+            function setupControls() {
+                gSlider.addEventListener('input', () => { gLabel.textContent = parseFloat(gSlider.value).toFixed(2); });
+                l1Slider.addEventListener('input', () => { l1Label.textContent = l1Slider.value; });
+                m1Slider.addEventListener('input', () => { m1Label.textContent = m1Slider.value; });
+                l2Slider.addEventListener('input', () => { l2Label.textContent = l2Slider.value; });
+                m2Slider.addEventListener('input', () => { m2Label.textContent = m2Slider.value; });
+                
+                resetButton.addEventListener('click', resetSimulation);
+            }
+            
+            function resetSimulation() {
+                if (animationFrameId) {
+                    cancelAnimationFrame(animationFrameId);
+                }
+                
+                g = parseFloat(gSlider.value);
+                l1 = parseFloat(l1Slider.value);
+                m1 = parseFloat(m1Slider.value);
+                l2 = parseFloat(l2Slider.value);
+                m2 = parseFloat(m2Slider.value);
+                
+                theta1 = Math.PI / 1.5;
+                theta2 = Math.PI / 1.5;
+                omega1 = 0;
+                omega2 = 0;
+                
+                trail = [];
+                
+                animate();
+            }
+
+            function getDerivatives() {
+                // Equations of motion for the double pendulum
+                let num1 = -g * (2 * m1 + m2) * Math.sin(theta1);
+                let num2 = -m2 * g * Math.sin(theta1 - 2 * theta2);
+                let num3 = -2 * Math.sin(theta1 - theta2) * m2;
+                let num4 = omega2 * omega2 * l2 + omega1 * omega1 * l1 * Math.cos(theta1 - theta2);
+                let den = l1 * (2 * m1 + m2 - m2 * Math.cos(2 * theta1 - 2 * theta2));
+                const alpha1 = (num1 + num2 + num3 * num4) / den;
+
+                num1 = 2 * Math.sin(theta1 - theta2);
+                num2 = (omega1 * omega1 * l1 * (m1 + m2));
+                num3 = g * (m1 + m2) * Math.cos(theta1);
+                num4 = omega2 * omega2 * l2 * m2 * Math.cos(theta1 - theta2);
+                den = l2 * (2 * m1 + m2 - m2 * Math.cos(2 * theta1 - 2 * theta2));
+                const alpha2 = (num1 * (num2 + num3 + num4)) / den;
+                
+                return { alpha1, alpha2 };
+            }
+            
+            function update() {
+                // Time step for simulation accuracy
+                const dt = 0.05;
+
+                const { alpha1, alpha2 } = getDerivatives();
+
+                omega1 += alpha1 * dt;
+                omega2 += alpha2 * dt;
+                theta1 += omega1 * dt;
+                theta2 += omega2 * dt;
+
+                // Update displayed values
+                theta1Val.textContent = theta1.toFixed(2);
+                theta2Val.textContent = theta2.toFixed(2);
+                omega1Val.textContent = omega1.toFixed(2);
+                omega2Val.textContent = omega2.toFixed(2);
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Calculate pendulum positions
+                const x1 = originX + l1 * Math.sin(theta1);
+                const y1 = originY + l1 * Math.cos(theta1);
+                const x2 = x1 + l2 * Math.sin(theta2);
+                const y2 = y1 + l2 * Math.cos(theta2);
+
+                // Add current point to trail
+                trail.push({ x: x2, y: y2 });
+                if (trail.length > trailLength) {
+                    trail.shift();
+                }
+
+                // Draw trail
+                ctx.beginPath();
+                ctx.moveTo(trail[0].x, trail[0].y);
+                for (let i = 1; i < trail.length; i++) {
+                    ctx.lineTo(trail[i].x, trail[i].y);
+                }
+                ctx.strokeStyle = 'rgba(52, 152, 219, 0.5)';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Draw pendulum rods
+                ctx.beginPath();
+                ctx.moveTo(originX, originY);
+                ctx.lineTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = '#34495e';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                // Draw pivot and bobs
+                ctx.beginPath();
+                ctx.arc(originX, originY, 5, 0, 2 * Math.PI);
+                ctx.fillStyle = '#2c3e50';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(x1, y1, m1 / 2, 0, 2 * Math.PI);
+                ctx.fillStyle = '#c0392b';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(x2, y2, m2 / 2, 0, 2 * Math.PI);
+                ctx.fillStyle = '#c0392b';
+                ctx.fill();
+            }
+
+            function animate() {
+                update();
+                draw();
+                animationFrameId = requestAnimationFrame(animate);
+            }
+
+            // Initial setup
+            updateLabels();
+            setupControls();
+            resetSimulation();
+        });
+    </script>
+
+</body>
+</html>
